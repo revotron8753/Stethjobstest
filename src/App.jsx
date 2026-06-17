@@ -113,6 +113,8 @@ function TypingText({ words, interval = 3000 }) {
 function App() {
   const [activeTab, setActiveTab] = useState('Kolkata')
   const [navScrolled, setNavScrolled] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMobileMenuOpen(false), [])
   const heroRef = useRef(null)
   const glowRef = useRef(null)
   const glow2Ref = useRef(null)
@@ -130,6 +132,12 @@ function App() {
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  // Lock body scroll while the mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [mobileMenuOpen])
 
   // Mouse parallax — direct DOM, zero re-renders
   useEffect(() => {
@@ -211,7 +219,46 @@ function App() {
               <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </a>
           </div>
+
+          <button
+            className={`nav-toggle${mobileMenuOpen ? ' open' : ''}`}
+            onClick={() => setMobileMenuOpen((o) => !o)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
         </nav>
+
+        {/* ── MOBILE MENU ──────────────── */}
+        <div className={`mobile-menu${mobileMenuOpen ? ' open' : ''}`}>
+          <ul className="mobile-nav-links">
+            <li><a href="#" className="nav-link-active" onClick={closeMenu}>Home</a></li>
+            <li><a href="#" onClick={closeMenu}>Dashboard</a></li>
+            <li><a href="#" onClick={closeMenu}>Find Candidate</a></li>
+            <li><a href="#" onClick={closeMenu}>Support</a></li>
+          </ul>
+          <div className="mobile-menu-actions">
+            <a href="#" className="btn-outline" onClick={closeMenu}>
+              <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>
+              Sign In
+            </a>
+            <a href="#" className="btn-primary" onClick={closeMenu}>
+              Post a Job
+              <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+            </a>
+          </div>
+          <a className="mobile-menu-contact" href="mailto:contact@stethjobs.com">
+            <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+            contact@stethjobs.com
+          </a>
+        </div>
+        <div
+          className={`mobile-menu-backdrop${mobileMenuOpen ? ' open' : ''}`}
+          onClick={closeMenu}
+        ></div>
       </div>
 
       {/* ── HERO ───────────────────────── */}
